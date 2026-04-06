@@ -8,12 +8,13 @@ interface RecetaRequest {
   utensilios: string[];
   duracion: string;
   dificultad: string;
+  numPersonas: number;
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body: RecetaRequest = await request.json();
-    const { ingredientes, utensilios, duracion, dificultad } = body;
+    const { ingredientes, utensilios, duracion, dificultad, numPersonas } = body;
 
     // Validaciones
     if (!ingredientes || ingredientes.length === 0) {
@@ -51,6 +52,7 @@ Ingredientes disponibles: ${ingredientes.join(', ')}
 Utensilios disponibles: ${utensilios.join(', ')}
 Tiempo máximo: ${duracion} minutos
 Dificultad deseada: ${dificultad}
+Número de personas: ${numPersonas}
 
 Por favor, responde ÚNICAMENTE con un objeto JSON válido (sin markdown, sin \`\`\`json) con esta estructura exacta:
 
@@ -59,7 +61,8 @@ Por favor, responde ÚNICAMENTE con un objeto JSON válido (sin markdown, sin \`
   "descripcion": "Breve descripción del plato",
   "tiempoTotal": "X minutos",
   "dificultad": "fácil|media|difícil",
-  "porciones": 2,
+  "porciones": ${numPersonas},
+  "caloriasPorPersona": 450,
   "utensiliosNecesarios": ["utensilio1", "utensilio2"],
   "ingredientesNecesarios": [
     {
@@ -83,6 +86,9 @@ IMPORTANTE:
 - Usa SOLO los utensilios disponibles
 - Respeta el tiempo máximo indicado
 - Adapta la complejidad a la dificultad solicitada
+- Las cantidades de ingredientes deben ser para ${numPersonas} ${numPersonas === 1 ? 'persona' : 'personas'}
+- Calcula aproximadamente las calorías por persona basándote en los ingredientes utilizados
+- El campo "caloriasPorPersona" debe ser un número entero aproximado
 - NO incluyas \`\`\`json ni ningún texto adicional, solo el objeto JSON`;
 
     // Llamada a Groq API

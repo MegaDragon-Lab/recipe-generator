@@ -3,13 +3,45 @@
 import { useState } from 'react';
 
 const INGREDIENTES_COMUNES = [
-  'Pollo', 'Ternera', 'Cerdo', 'Pescado', 'Gambas', 'Salmón',
-  'Huevos', 'Leche', 'Queso', 'Mantequilla', 'Nata',
-  'Arroz', 'Pasta', 'Patatas', 'Pan', 'Harina',
-  'Tomate', 'Cebolla', 'Ajo', 'Pimiento', 'Zanahoria', 'Calabacín',
-  'Espinacas', 'Lechuga', 'Champiñones', 'Brócoli',
-  'Aceite de oliva', 'Sal', 'Pimienta', 'Azúcar', 'Vinagre',
-  'Limón', 'Perejil', 'Albahaca', 'Orégano', 'Curry', 'Comino'
+  // Proteínas
+  'Pollo', 'Ternera', 'Cerdo', 'Cordero', 'Pavo', 'Conejo',
+  'Pescado blanco', 'Salmón', 'Atún', 'Bacalao', 'Merluza',
+  'Gambas', 'Langostinos', 'Calamares', 'Mejillones', 'Almejas',
+  'Huevos', 'Tofu', 'Tempeh', 'Seitan',
+  // Lácteos
+  'Leche', 'Nata', 'Yogur', 'Queso', 'Queso rallado', 'Queso fresco',
+  'Mantequilla', 'Mozzarella', 'Parmesano', 'Queso de cabra',
+  // Cereales y legumbres
+  'Arroz', 'Arroz integral', 'Quinoa', 'Cuscús', 'Bulgur',
+  'Pasta', 'Fideos', 'Tallarines', 'Macarrones', 'Espaguetis',
+  'Pan', 'Pan rallado', 'Harina', 'Harina integral',
+  'Lentejas', 'Garbanzos', 'Alubias', 'Judías negras',
+  // Verduras
+  'Tomate', 'Tomate cherry', 'Tomate triturado', 'Cebolla', 'Cebolleta',
+  'Ajo', 'Puerro', 'Pimiento rojo', 'Pimiento verde', 'Pimiento amarillo',
+  'Zanahoria', 'Calabacín', 'Calabaza', 'Berenjena',
+  'Espinacas', 'Acelgas', 'Kale', 'Lechuga', 'Rúcula', 'Canónigos',
+  'Champiñones', 'Setas', 'Brócoli', 'Coliflor', 'Col', 'Repollo',
+  'Judías verdes', 'Guisantes', 'Espárragos', 'Alcachofas',
+  'Pepino', 'Rábanos', 'Apio', 'Jengibre',
+  // Tubérculos
+  'Patatas', 'Boniato', 'Batata', 'Yuca',
+  // Frutas
+  'Limón', 'Lima', 'Naranja', 'Manzana', 'Pera', 'Plátano',
+  'Aguacate', 'Tomate', 'Mango', 'Piña',
+  // Frutos secos y semillas
+  'Almendras', 'Nueces', 'Piñones', 'Anacardos', 'Cacahuetes',
+  'Semillas de sésamo', 'Semillas de chía', 'Semillas de girasol',
+  // Condimentos y especias
+  'Aceite de oliva', 'Aceite de girasol', 'Aceite de coco',
+  'Sal', 'Pimienta negra', 'Pimienta blanca', 'Pimentón',
+  'Azúcar', 'Miel', 'Vinagre', 'Vinagre balsámico', 'Salsa de soja',
+  'Perejil', 'Cilantro', 'Albahaca', 'Orégano', 'Tomillo', 'Romero',
+  'Laurel', 'Curry', 'Comino', 'Cúrcuma', 'Paprika', 'Canela',
+  'Nuez moscada', 'Mostaza', 'Mayonesa', 'Ketchup',
+  // Otros
+  'Caldo de pollo', 'Caldo de verduras', 'Vino blanco', 'Vino tinto',
+  'Cerveza', 'Leche de coco', 'Coco rallado'
 ];
 
 const UTENSILIOS = [
@@ -30,6 +62,7 @@ interface Receta {
   tiempoTotal: string;
   dificultad: string;
   porciones: number;
+  caloriasPorPersona: number;
   utensiliosNecesarios: string[];
   ingredientesNecesarios: Array<{ nombre: string; cantidad: string }>;
   pasos: Array<{ numero: number; titulo: string; descripcion: string; tiempo: string }>;
@@ -42,6 +75,7 @@ export default function Home() {
   const [utensiliosSeleccionados, setUtensiliosSeleccionados] = useState<string[]>([]);
   const [duracion, setDuracion] = useState('30');
   const [dificultad, setDificultad] = useState('media');
+  const [numPersonas, setNumPersonas] = useState(2);
   const [receta, setReceta] = useState<Receta | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -93,6 +127,7 @@ export default function Home() {
           utensilios: utensiliosSeleccionados,
           duracion,
           dificultad,
+          numPersonas,
         }),
       });
 
@@ -171,7 +206,7 @@ export default function Home() {
               </div>
 
               <div className="flex flex-wrap gap-2 mb-4">
-                {INGREDIENTES_COMUNES.slice(0, 12).map((ing) => (
+                {INGREDIENTES_COMUNES.slice(0, 24).map((ing) => (
                   <button
                     key={ing}
                     onClick={() => agregarIngrediente(ing)}
@@ -236,6 +271,32 @@ export default function Home() {
               </h2>
               
               <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Número de personas: {numPersonas}
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setNumPersonas(Math.max(1, numPersonas - 1))}
+                      className="w-10 h-10 bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-lg font-bold transition"
+                    >
+                      -
+                    </button>
+                    <div className="flex-grow text-center">
+                      <span className="text-3xl font-bold text-purple-600">{numPersonas}</span>
+                      <span className="text-sm text-gray-500 ml-2">
+                        {numPersonas === 1 ? 'persona' : 'personas'}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => setNumPersonas(Math.min(12, numPersonas + 1))}
+                      className="w-10 h-10 bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-lg font-bold transition"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Duración máxima: {duracion} minutos
@@ -315,6 +376,9 @@ export default function Home() {
                     </span>
                     <span className="flex items-center gap-1 text-purple-600">
                       <span>📊</span> {receta.dificultad}
+                    </span>
+                    <span className="flex items-center gap-1 text-orange-600 font-semibold">
+                      <span>🔥</span> ~{receta.caloriasPorPersona} kcal/persona
                     </span>
                   </div>
                 </div>
